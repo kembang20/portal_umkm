@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal UMKM Nasional</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest: #0E3A2C;
+    --forest-deep: #082820;
+    --gold: #C9A24B;
+    --gold-soft: #E4CE93;
+    --ivory: #F7F3E9;
+    --ivory-card: #FDFBF6;
+    --ink: #1B1A16;
+    --ink-soft: #5B5648;
+    --line: #E4DCC6;
+    --danger: #B23B3B;
+    --ok: #2F7A4F;
+  }
+  html.dark{
+    --forest: #3E9C74;
+    --forest-deep: #0A2019;
+    --gold: #D9B968;
+    --gold-soft: #EBDBA8;
+    --ivory: #12130F;
+    --ivory-card: #1B1D17;
+    --ink: #F2EFE4;
+    --ink-soft: #9C9788;
+    --line: #33362C;
+    --danger: #E27272;
+    --ok: #5FC98A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    margin:0;
+    transition: background .3s ease, color .3s ease;
+  }
+  .font-display{ font-family:'Fraunces', serif; }
+  .font-mono{ font-family:'JetBrains Mono', monospace; }
+ 
+  .batik-bg{
+    background-color: var(--forest-deep);
+    background-image:
+      radial-gradient(circle at 12px 12px, rgba(201,162,75,0.35) 1.5px, transparent 1.6px),
+      radial-gradient(circle at 32px 32px, rgba(201,162,75,0.20) 1.5px, transparent 1.6px);
+    background-size: 44px 44px;
+  }
+  .batik-divider{
+    height: 10px;
+    background-image: repeating-linear-gradient(135deg, var(--gold) 0 3px, transparent 3px 14px);
+    opacity:0.55;
+  }
+  .eyebrow{
+    letter-spacing:0.22em; text-transform:uppercase; font-size:0.72rem;
+    font-weight:600; color: var(--gold);
+  }
+  .btn-primary{ background: var(--forest); color: var(--ivory-card); border: 1px solid var(--forest); transition: all .25s ease; }
+  .btn-primary:hover{ background: var(--forest-deep); box-shadow: 0 8px 22px -8px rgba(14,58,44,0.55); }
+  .btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+  .btn-gold{ background: var(--gold); color: var(--forest-deep); transition: all .25s ease; }
+  .btn-gold:hover{ background: var(--gold-soft); }
+  .btn-gold:disabled{ opacity:.5; cursor:not-allowed; }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--ink-soft); transition:all .2s ease; }
+  .btn-ghost:hover{ border-color:var(--gold); color:var(--forest); }
+  .btn-danger{ background:transparent; border:1px solid var(--danger); color:var(--danger); transition:all .2s ease; }
+  .btn-danger:hover{ background:var(--danger); color:#fff; }
+ 
+  .pill{ border:1px solid var(--line); background: var(--ivory-card); color: var(--ink-soft); transition: all .2s ease; font-weight:600; font-size:0.82rem; white-space:nowrap; }
+  .pill:hover{ border-color: var(--gold); color: var(--forest); }
+  .pill-active{ background: var(--forest) !important; color: var(--ivory-card) !important; border-color: var(--forest) !important; }
+ 
+  .card-field{ background: var(--ivory-card); border:1px solid var(--line); color: var(--ink); }
+  .card-field:focus{ outline:none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,162,75,0.18); }
+  .field-error{ color: var(--danger); font-size:0.75rem; margin-top:4px; display:none; }
+  .field-error.show{ display:block; }
+  .input-invalid{ border-color: var(--danger) !important; }
+ 
+  .umkm-card{ background: var(--ivory-card); border: 1px solid var(--line); transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; display:flex; flex-direction:column; position:relative; }
+  .umkm-card:hover{ transform: translateY(-4px); box-shadow: 0 20px 40px -18px rgba(14,58,44,0.35); border-color: var(--gold); }
+ 
+  .cat-tag{ font-family:'JetBrains Mono', monospace; font-size:0.66rem; letter-spacing:0.06em; color: var(--forest); background: rgba(14,58,44,0.08); }
+  html.dark .cat-tag{ background: rgba(62,156,116,0.15); }
+ 
+  .verified-badge{ background: var(--gold); color: var(--forest-deep); font-size:0.65rem; font-weight:700; letter-spacing:0.04em; }
+  .badge-open{ background: rgba(47,122,79,0.14); color: var(--ok); border:1px solid var(--ok); }
+  .badge-closed{ background: rgba(178,59,59,0.1); color: var(--danger); border:1px solid var(--danger); }
+ 
+  .form-panel{ background: var(--ivory-card); border: 1px solid var(--line); }
+  .whatsapp-link{ background: var(--forest); color: var(--ivory-card); transition: all .2s ease; }
+  .whatsapp-link:hover{ background: var(--forest-deep); }
+ 
+  .empty-state{ border: 1px dashed var(--line); background: var(--ivory-card); }
+ 
+  .flag-btn{ position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:9999px; background:rgba(8,40,32,0.55); color:#fff; font-size:0.85rem; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,0.3); transition: all .2s ease; }
+  .flag-btn:hover{ background: var(--danger); }
+ 
+  .reply-block{ border-left:2px solid var(--gold); background: rgba(201,162,75,0.08); border-radius:0 0.6rem 0.6rem 0; padding:0.6rem 0.75rem; }
+ 
+  .verif-doc-box{ border:1px dashed var(--line); border-radius:0.85rem; padding:0.75rem; background: rgba(201,162,75,0.06); }
+ 
+  /* Map display */
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip{ background: var(--ivory-card); color: var(--ink); }
+  .leaflet-container{ background: var(--ivory-card); font-family:'Plus Jakarta Sans', sans-serif; border-radius: 1rem; }
+ 
+  /* Skeleton loading */
+  .skeleton{ background: var(--ivory-card); border:1px solid var(--line); border-radius:1rem; overflow:hidden; }
+  .skeleton-block{ background: linear-gradient(90deg, var(--line) 25%, rgba(201,162,75,0.25) 50%, var(--line) 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite; }
+  @keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+ 
+  /* Star rating */
+  .star{ cursor:pointer; font-size:1.4rem; color: var(--line); transition: color .15s ease; }
+  .star.filled{ color: var(--gold); }
+  .star-display{ color: var(--gold); font-size:0.9rem; }
+ 
+  /* Modal */
+  .modal-overlay{ background: rgba(8,40,32,0.55); backdrop-filter: blur(2px); }
+  .modal-panel{ background: var(--ivory-card); border:1px solid var(--line); }
+ 
+  /* dark mode / lang toggle */
+  .theme-toggle{ background: rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.25); color:#fff; }
+  .theme-toggle:hover{ background: rgba(255,255,255,0.16); }
+ 
+ 
+  ::selection{ background: var(--gold-soft); }
+ 
+  /* ---------------- motion & transitions ---------------- */
+  html{ scroll-behavior:smooth; }
+ 
+  .batik-bg{ animation: driftBatik 40s linear infinite; }
+  @keyframes driftBatik{
+    from{ background-position: 0 0, 0 0; }
+    to{ background-position: 440px 440px, 440px 440px; }
+  }
+ 
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(22px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .hero-anim{ opacity:0; animation: fadeUp .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  .hero-anim.d1{ animation-delay:.05s; }
+  .hero-anim.d2{ animation-delay:.18s; }
+  .hero-anim.d3{ animation-delay:.32s; }
+  .hero-anim.d4{ animation-delay:.46s; }
+  .hero-anim.d5{ animation-delay:.6s; }
+ 
+  .reveal{ opacity:0; transform: translateY(28px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in-view{ opacity:1; transform:none; }
+ 
+  @keyframes cardIn{
+    from{ opacity:0; transform: translateY(18px) scale(.98); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .card-enter{ opacity:0; animation: cardIn .55s cubic-bezier(.2,.7,.2,1) forwards; }
+ 
+  .btn-primary, .btn-gold, .btn-ghost, .btn-danger, .whatsapp-link{ transform: translateZ(0); }
+  .btn-primary:active, .btn-gold:active, .whatsapp-link:active{ transform: scale(.96); }
+  .pill:active{ transform: scale(.95); }
+  .pill{ transform: translateY(0); }
+  .pill:hover{ transform: translateY(-2px); }
+ 
+  .theme-toggle{ transition: background .2s ease, transform .2s ease; }
+  @keyframes spinIcon{ from{ transform: rotate(0deg) scale(1); } 50%{ transform: rotate(180deg) scale(1.15); } to{ transform: rotate(360deg) scale(1); } }
+  .theme-toggle.spin{ animation: spinIcon .5s ease; }
+ 
+  #detailModal, #reportModal{ opacity:0; transition: opacity .25s ease; }
+  #detailModal.modal-active, #reportModal.modal-active{ opacity:1; }
+  #detailModal .modal-panel, #reportModal .modal-panel{ transform: translateY(30px) scale(.96); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+  #detailModal.modal-active .modal-panel, #reportModal.modal-active .modal-panel{ transform: translateY(0) scale(1); }
+ 
+  .star{ transition: color .15s ease, transform .15s ease; }
+  .star:hover{ transform: scale(1.2); }
+ 
+  #daftarUMKM{ transition: opacity .3s ease; }
+ 
+  .stat-pop{ animation: statPop .5s cubic-bezier(.2,.7,.2,1); }
+  @keyframes statPop{ from{ transform: scale(1.15); opacity:.4; } to{ transform: scale(1); opacity:1; } }
+ 
+  /* ---------------- View Transitions API ---------------- */
+  ::view-transition-old(root), ::view-transition-new(root){ animation-duration: .4s; }
+  #daftarUMKM{ view-transition-name: card-grid; }
+  @keyframes vtGridOut{ to{ opacity:0; transform: scale(.97); } }
+  @keyframes vtGridIn{ from{ opacity:0; transform: scale(1.02); } }
+  ::view-transition-old(card-grid){ animation: vtGridOut .26s cubic-bezier(.2,.7,.2,1) both; }
+  ::view-transition-new(card-grid){ animation: vtGridIn .32s cubic-bezier(.2,.7,.2,1) both; }
+ 
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*){
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+ 
+  <!-- HERO -->
+  <header class="batik-bg text-white relative">
+    <div class="absolute top-6 right-6 flex gap-2">
+      <button id="langToggle" onclick="toggleLang()" class="theme-toggle px-4 py-2 rounded-full text-xs font-semibold font-mono">EN</button>
+      <button id="themeToggle" onclick="toggleDarkMode()" class="theme-toggle px-4 py-2 rounded-full text-xs font-semibold">🌙 <span id="themeLabel" data-i18n="dark_mode">Mode Gelap</span></button>
+    </div>
+    <div class="max-w-6xl mx-auto px-6 pt-16 pb-10">
+      <p class="eyebrow mb-4 hero-anim d1" data-i18n="hero_eyebrow">Direktori Usaha Mikro, Kecil &amp; Menengah</p>
+      <h1 class="font-display text-4xl md:text-6xl font-semibold leading-tight max-w-3xl hero-anim d2" data-i18n="site_title">Portal UMKM Nasional</h1>
+      <p class="mt-5 text-base md:text-lg max-w-xl hero-anim d3" style="color:#D8E4DC;" data-i18n="hero_desc">
+        Etalase digital bagi pelaku usaha lokal — dari dapur rumahan hingga bengkel kriya — untuk ditemukan pembeli di seluruh penjuru negeri.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3 hero-anim d4">
+        <a href="#daftar" class="btn-gold px-6 py-3 rounded-full font-semibold text-sm inline-block transition" data-i18n="cta_daftar">Daftarkan UMKM Anda</a>
+        <a href="#jelajah" class="px-6 py-3 rounded-full font-semibold text-sm inline-block border border-white/30 text-white hover:bg-white/10 transition" data-i18n="cta_jelajah">Jelajahi Direktori</a>
+      </div>
+ 
+      <div class="mt-10 grid grid-cols-3 gap-3 max-w-lg hero-anim d5">
+        <div class="rounded-2xl p-4 text-center" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15);">
+          <p id="statTotal" class="font-display text-2xl font-semibold">0</p>
+          <p class="text-[0.65rem] uppercase tracking-wider mt-1" style="color:#B9C9BF;" data-i18n="stat_total">UMKM Terdaftar</p>
+        </div>
+        <div class="rounded-2xl p-4 text-center" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15);">
+          <p id="statDaerah" class="font-display text-2xl font-semibold">0</p>
+          <p class="text-[0.65rem] uppercase tracking-wider mt-1" style="color:#B9C9BF;" data-i18n="stat_daerah">Daerah</p>
+        </div>
+        <div class="rounded-2xl p-4 text-center" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15);">
+          <p id="statKategori" class="font-display text-2xl font-semibold">&mdash;</p>
+          <p class="text-[0.65rem] uppercase tracking-wider mt-1" style="color:#B9C9BF;" data-i18n="stat_kategori">Kategori Terpopuler</p>
+        </div>
+      </div>
+    </div>
+    <div class="batik-divider"></div>
+  </header>
+ 
+  <div class="max-w-6xl mx-auto px-6">
+ 
+    <!-- FORM -->
+    <section id="daftar" class="reveal form-panel rounded-3xl shadow-sm p-8 md:p-10 -mt-10 relative z-10">
+      <p class="eyebrow mb-2" style="color:var(--forest);" data-i18n="form_eyebrow">Bergabung</p>
+      <h2 id="formTitle" class="font-display text-2xl md:text-3xl font-semibold mb-8" style="color:var(--forest);" data-i18n="form_title_add">Daftarkan UMKM Anda</h2>
+ 
+      <form id="umkmForm" class="grid grid-cols-1 md:grid-cols-2 gap-4" novalidate>
+        <div>
+          <input type="text" id="nama" data-i18n-ph="ph_nama" placeholder="Nama UMKM" class="card-field p-3.5 rounded-xl text-sm w-full">
+          <p class="field-error" id="err-nama" data-i18n="err_nama">Nama UMKM wajib diisi.</p>
+        </div>
+ 
+        <select id="kategori" class="card-field p-3.5 rounded-xl text-sm">
+          <option value="Kuliner" data-i18n="cat_Kuliner">Kuliner</option>
+          <option value="Fashion" data-i18n="cat_Fashion">Fashion &amp; Tekstil</option>
+          <option value="Kerajinan" data-i18n="cat_Kerajinan">Kerajinan Tangan</option>
+          <option value="Jasa" data-i18n="cat_Jasa">Jasa &amp; Layanan</option>
+          <option value="Pertanian" data-i18n="cat_Pertanian">Pertanian</option>
+          <option value="Perikanan" data-i18n="cat_Perikanan">Perikanan</option>
+          <option value="Kecantikan" data-i18n="cat_Kecantikan">Kecantikan &amp; Kesehatan</option>
+          <option value="Furniture" data-i18n="cat_Furniture">Furniture &amp; Dekorasi</option>
+          <option value="Teknologi" data-i18n="cat_Teknologi">Teknologi &amp; Kreatif</option>
+          <option value="Otomotif" data-i18n="cat_Otomotif">Otomotif &amp; Transportasi</option>
+        </select>
+ 
+        <div>
+          <input type="text" id="lokasi" data-i18n-ph="ph_lokasi" placeholder="Kota / Daerah" class="card-field p-3.5 rounded-xl text-sm w-full">
+          <p class="field-error" id="err-lokasi" data-i18n="err_lokasi">Kota / daerah wajib diisi.</p>
+        </div>
+ 
+        <div>
+          <input type="text" id="wa" data-i18n-ph="ph_wa" placeholder="Nomor WhatsApp (contoh: 62812xxxxxxx)" class="card-field p-3.5 rounded-xl text-sm w-full">
+          <p class="field-error" id="err-wa" data-i18n="err_wa">Format nomor tidak valid. Gunakan awalan 62 atau 0, diikuti 8, total 10&ndash;14 digit.</p>
+        </div>
+ 
+        <div class="col-span-full">
+          <input type="password" id="pin" inputmode="numeric" maxlength="6" data-i18n-ph="ph_pin" placeholder="PIN Pemilik (4-6 digit angka)" class="card-field p-3.5 rounded-xl text-sm w-full">
+          <p class="text-xs mt-1" style="color:var(--ink-soft);" id="pinHelp" data-i18n="pin_help">Dipakai untuk mengedit atau menghapus listing ini nanti. Simpan baik-baik — tidak bisa dipulihkan jika lupa.</p>
+          <p class="field-error" id="err-pin" data-i18n="err_pin">PIN wajib diisi, 4-6 digit angka.</p>
+        </div>
+ 
+        <div>
+          <label class="block text-xs font-semibold mb-2" style="color:var(--ink-soft);" data-i18n="label_jam_buka">Jam Buka</label>
+          <input type="time" id="jamBuka" class="card-field p-3.5 rounded-xl text-sm w-full">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-2" style="color:var(--ink-soft);" data-i18n="label_jam_tutup">Jam Tutup</label>
+          <input type="time" id="jamTutup" class="card-field p-3.5 rounded-xl text-sm w-full">
+        </div>
+ 
+        <div class="col-span-full">
+          <textarea id="deskripsi" maxlength="300" rows="3" data-i18n-ph="ph_deskripsi" placeholder="Deskripsi singkat usaha (maks. 300 karakter)" class="card-field w-full p-3.5 rounded-xl text-sm"></textarea>
+        </div>
+ 
+        <div>
+          <label class="block text-xs font-semibold mb-2" style="color:var(--ink-soft);" data-i18n="label_foto_utama">Foto Utama (akan dipotong 16:9)</label>
+          <input type="file" id="fotoInput" accept="image/*" class="card-field w-full text-sm p-2.5 rounded-xl">
+        </div>
+ 
+        <div>
+          <label class="block text-xs font-semibold mb-2" style="color:var(--ink-soft);" data-i18n="label_foto_tambahan">Foto Tambahan (opsional, bisa lebih dari satu)</label>
+          <input type="file" id="fotoGaleri" accept="image/*" multiple class="card-field w-full text-sm p-2.5 rounded-xl">
+        </div>
+ 
+        <div id="editorArea" class="col-span-full hidden">
+          <div class="rounded-xl overflow-hidden border" style="border-color:var(--line);">
+            <img id="imageToCrop" style="max-width: 100%; display:block;">
+          </div>
+          <button type="button" id="cropBtn" class="btn-gold mt-3 p-3 rounded-xl w-full font-semibold text-sm" data-i18n="crop_btn">Potong Foto Utama</button>
+        </div>
+ 
+        <div id="galeriPreview" class="col-span-full flex flex-wrap gap-2"></div>
+ 
+        <div class="col-span-full flex gap-3 mt-2">
+          <button type="submit" id="submitBtn" class="btn-primary flex-1 p-4 rounded-xl font-semibold text-sm" data-i18n="submit_btn">Daftarkan Sekarang</button>
+          <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="btn-ghost hidden px-6 rounded-xl font-semibold text-sm" data-i18n="cancel_btn">Batal</button>
+        </div>
+      </form>
+    </section>
+ 
+    <!-- MAP -->
+    <section id="peta" class="reveal mt-16">
+      <p class="eyebrow mb-2" style="color:var(--forest);" data-i18n="peta_eyebrow">Sebaran</p>
+      <h2 class="font-display text-2xl md:text-3xl font-semibold mb-6" style="color:var(--forest);" data-i18n="peta_title">Peta Sebaran UMKM</h2>
+      <div id="mapOverview" class="rounded-2xl" style="height:340px; border:1px solid var(--line);"></div>
+      <p class="text-xs mt-2" style="color:var(--ink-soft);" data-i18n="peta_note">Lokasi diperkirakan otomatis dari nama kota/daerah yang diketik saat pendaftaran.</p>
+    </section>
+ 
+    <!-- DIRECTORY -->
+    <section id="jelajah" class="reveal mt-16">
+      <p class="eyebrow mb-2" style="color:var(--forest);" data-i18n="jelajah_eyebrow">Direktori</p>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 class="font-display text-2xl md:text-3xl font-semibold" style="color:var(--forest);" data-i18n="jelajah_title">Jelajahi Berdasarkan Kategori</h2>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportData()" class="btn-ghost px-4 py-2 rounded-full text-xs font-semibold" data-i18n="export_btn">Ekspor Data (JSON)</button>
+          <button onclick="document.getElementById('importInput').click()" class="btn-ghost px-4 py-2 rounded-full text-xs font-semibold" data-i18n="import_btn">Impor Data (JSON)</button>
+          <input type="file" id="importInput" accept="application/json" class="hidden" onchange="handleImportFile(event)">
+        </div>
+      </div>
+ 
+      <div class="flex flex-wrap gap-2 mb-6" id="filterNav"></div>
+ 
+      <div class="flex flex-col md:flex-row gap-3 mb-8">
+        <div class="relative flex-1">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2" style="color:var(--ink-soft);">&#128269;</span>
+          <input type="text" id="searchBar" oninput="filterData()" data-i18n-ph="search_ph" placeholder="Cari berdasarkan nama daerah (contoh: Serang)..." class="card-field w-full pl-11 p-4 rounded-xl shadow-sm text-sm">
+        </div>
+        <select id="sortSelect" onchange="changeSort(this.value)" class="card-field p-4 rounded-xl text-sm md:w-56">
+          <option value="terbaru" data-i18n="sort_newest">Urutkan: Terbaru</option>
+          <option value="nama" data-i18n="sort_name">Urutkan: Nama A&ndash;Z</option>
+          <option value="rating" data-i18n="sort_rating">Urutkan: Rating Tertinggi</option>
+        </select>
+      </div>
+ 
+      <div id="daftarUMKM" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+ 
+      <div id="emptyState" class="empty-state rounded-2xl p-14 text-center hidden">
+        <p class="font-display text-xl mb-1" style="color:var(--forest);" data-i18n="empty_title">Belum ada UMKM ditemukan</p>
+        <p class="text-sm" style="color:var(--ink-soft);" data-i18n="empty_desc">Coba ubah kata kunci pencarian, atau daftarkan UMKM pertama di sini.</p>
+      </div>
+ 
+      <div id="paginationControls" class="flex justify-center items-center gap-2 mt-10"></div>
+    </section>
+ 
+    <footer class="mt-20 py-10 text-center text-xs" style="color:var(--ink-soft); border-top:1px solid var(--line);" data-i18n="footer_text">
+      Portal UMKM Nasional &mdash; menghubungkan usaha lokal dengan pembeli di seluruh Indonesia.
+    </footer>
+  </div>
+ 
+  <!-- DETAIL MODAL -->
+  <div id="detailModal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+    <div class="modal-panel rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 relative">
+      <button onclick="closeDetail()" class="absolute top-5 right-5 btn-ghost w-9 h-9 rounded-full font-bold">&times;</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+ 
+  <!-- PIN MODAL -->
+  <div id="pinModal" class="fixed inset-0 modal-overlay z-[70] hidden flex items-center justify-center p-4">
+    <div class="modal-panel rounded-3xl max-w-sm w-full p-6 md:p-8 relative">
+      <button type="button" onclick="closePinModal()" class="absolute top-4 right-4 btn-ghost w-8 h-8 rounded-full font-bold">&times;</button>
+      <h3 class="font-display text-xl font-semibold mb-1" style="color:var(--forest);" data-i18n="pin_modal_title">Masukkan PIN Pemilik</h3>
+      <p class="text-xs mb-4" style="color:var(--ink-soft);" data-i18n="pin_modal_desc">PIN dibutuhkan untuk memastikan hanya pemilik yang bisa mengubah listing ini.</p>
+      <form id="pinForm" onsubmit="confirmPin(event)" class="space-y-2">
+        <input type="password" id="pinModalInput" inputmode="numeric" maxlength="6" data-i18n-ph="pin_modal_ph" placeholder="Masukkan PIN" class="card-field w-full p-3 rounded-xl text-sm" autocomplete="off">
+        <p class="field-error" id="pinModalError" data-i18n="pin_modal_error">PIN salah. Coba lagi.</p>
+        <button type="submit" class="btn-primary w-full py-3 rounded-xl font-semibold text-sm" data-i18n="pin_modal_confirm">Konfirmasi</button>
+      </form>
+    </div>
+  </div>
+ 
+  <!-- REPORT MODAL -->
+  <div id="reportModal" class="fixed inset-0 modal-overlay z-[60] hidden flex items-center justify-center p-4">
+    <div class="modal-panel rounded-3xl max-w-md w-full p-6 md:p-8 relative">
+      <button onclick="closeReportModal()" class="absolute top-4 right-4 btn-ghost w-8 h-8 rounded-full font-bold">&times;</button>
+      <h3 class="font-display text-xl font-semibold mb-1" style="color:var(--forest);" data-i18n="report_title">Laporkan UMKM Ini</h3>
+      <p class="text-xs mb-4" style="color:var(--ink-soft);" data-i18n="report_subtitle">Laporan membantu menjaga kualitas direktori. Gunakan dengan bijak.</p>
+      <form id="reportForm" onsubmit="submitReport(event)" class="space-y-3">
+        <select id="reportReason" class="card-field w-full p-3 rounded-xl text-sm">
+          <option value="spam" data-i18n="reason_spam">Spam / Konten Berulang</option>
+          <option value="fraud" data-i18n="reason_fraud">Dugaan Penipuan</option>
+          <option value="inappropriate" data-i18n="reason_inappropriate">Konten Tidak Pantas</option>
+          <option value="other" data-i18n="reason_other">Lainnya</option>
+        </select>
+        <textarea id="reportDetail" rows="3" data-i18n-ph="report_detail_ph" placeholder="Jelaskan detail laporan Anda (opsional)" class="card-field w-full p-3 rounded-xl text-sm"></textarea>
+        <button type="submit" class="btn-danger w-full py-3 rounded-xl font-semibold text-sm" data-i18n="report_submit">Kirim Laporan</button>
+      </form>
+    </div>
+  </div>
+ 
+<script>
+  /* ---------------- i18n ---------------- */
+  const I18N = {
+    id: {
+      dark_mode:"Mode Gelap", light_mode:"Mode Terang",
+      hero_eyebrow:"Direktori Usaha Mikro, Kecil & Menengah",
+      site_title:"Portal UMKM Nasional",
+      hero_desc:"Etalase digital bagi pelaku usaha lokal — dari dapur rumahan hingga bengkel kriya — untuk ditemukan pembeli di seluruh penjuru negeri.",
+      cta_daftar:"Daftarkan UMKM Anda", cta_jelajah:"Jelajahi Direktori",
+      stat_total:"UMKM Terdaftar", stat_daerah:"Daerah", stat_kategori:"Kategori Terpopuler",
+      form_eyebrow:"Bergabung", form_title_add:"Daftarkan UMKM Anda", form_title_edit:"Ubah Data UMKM",
+      ph_nama:"Nama UMKM", ph_lokasi:"Kota / Daerah", ph_wa:"Nomor WhatsApp (contoh: 62812xxxxxxx)",
+      ph_deskripsi:"Deskripsi singkat usaha (maks. 300 karakter)",
+      err_nama:"Nama UMKM wajib diisi.", err_lokasi:"Kota / daerah wajib diisi.",
+      err_wa:"Format nomor tidak valid. Gunakan awalan 62 atau 0, diikuti 8, total 10–14 digit.",
+      ph_pin:"PIN Pemilik (4-6 digit angka)",
+      pin_help:"Dipakai untuk mengedit atau menghapus listing ini nanti. Simpan baik-baik — tidak bisa dipulihkan jika lupa.",
+      err_pin:"PIN wajib diisi, 4-6 digit angka.",
+      pin_modal_title:"Masukkan PIN Pemilik", pin_modal_desc:"PIN dibutuhkan untuk memastikan hanya pemilik yang bisa mengubah listing ini.",
+      pin_modal_ph:"Masukkan PIN", pin_modal_error:"PIN salah. Coba lagi.", pin_modal_confirm:"Konfirmasi",
+      pin_edit_help:"Kosongkan jika tidak ingin mengganti PIN.",
+      label_jam_buka:"Jam Buka", label_jam_tutup:"Jam Tutup",
+      label_foto_utama:"Foto Utama (akan dipotong 16:9)", label_foto_tambahan:"Foto Tambahan (opsional, bisa lebih dari satu)",
+      crop_btn:"Potong Foto Utama", crop_success:"Foto utama berhasil dipotong dan dikompresi!",
+      submit_btn:"Daftarkan Sekarang", cancel_btn:"Batal", saving:"Menyimpan...",
+      jelajah_eyebrow:"Direktori", jelajah_title:"Jelajahi Berdasarkan Kategori",
+      export_btn:"Ekspor Data (JSON)", import_btn:"Impor Data (JSON)",
+      import_confirm:"Impor akan menggabungkan data ini dengan data yang ada saat ini. Lanjutkan?",
+      import_success:"Data berhasil diimpor.", import_fail:"Gagal membaca file. Pastikan formatnya JSON hasil ekspor dari portal ini.",
+      search_ph:"Cari berdasarkan nama daerah (contoh: Serang)...",
+      sort_newest:"Urutkan: Terbaru", sort_name:"Urutkan: Nama A–Z", sort_rating:"Urutkan: Rating Tertinggi",
+      all_categories:"Semua",
+      cat_Kuliner:"Kuliner", cat_Fashion:"Fashion & Tekstil", cat_Kerajinan:"Kerajinan Tangan",
+      cat_Jasa:"Jasa & Layanan", cat_Pertanian:"Pertanian", cat_Perikanan:"Perikanan",
+      cat_Kecantikan:"Kecantikan & Kesehatan", cat_Furniture:"Furniture & Dekorasi",
+      cat_Teknologi:"Teknologi & Kreatif", cat_Otomotif:"Otomotif & Transportasi",
+      empty_title:"Belum ada UMKM ditemukan", empty_desc:"Coba ubah kata kunci pencarian, atau daftarkan UMKM pertama di sini.",
+      detail_btn:"Lihat Detail", edit_btn:"Edit", delete_btn:"Hapus", whatsapp_btn:"Hubungi via WhatsApp",
+      mark_verified:"Tandai Terverifikasi", unmark_verified:"Batalkan Status Terverifikasi", verified_badge:"Terverifikasi",
+      demo_admin_note:"(mode demo admin)",
+      open_now:"Buka Sekarang", closed_now:"Tutup", no_reviews:"Belum ada ulasan untuk UMKM ini.",
+      review_title:"Ulasan Pembeli", review_ph_name:"Nama Anda", review_ph_comment:"Tulis ulasan singkat...",
+      review_submit:"Kirim Ulasan", owner_reply_label:"Balasan dari Pemilik", reply_as_owner:"Balas sebagai pemilik",
+      reply_ph:"Tulis balasan...", send:"Kirim",
+      report_link:"Laporkan UMKM ini", report_title:"Laporkan UMKM Ini",
+      report_subtitle:"Laporan membantu menjaga kualitas direktori. Gunakan dengan bijak.",
+      reason_spam:"Spam / Konten Berulang", reason_fraud:"Dugaan Penipuan", reason_inappropriate:"Konten Tidak Pantas", reason_other:"Lainnya",
+      report_detail_ph:"Jelaskan detail laporan Anda (opsional)", report_submit:"Kirim Laporan",
+      report_thanks:"Terima kasih, laporan Anda telah kami terima.", reported_count:"Dilaporkan {n} kali",
+      delete_confirm:"Hapus UMKM ini dari direktori?", star_required:"Silakan beri rating bintang terlebih dahulu.",
+      file_too_big:"Ukuran foto maksimal {max}MB. Silakan pilih foto lain.",
+      footer_text:"Portal UMKM Nasional — menghubungkan usaha lokal dengan pembeli di seluruh Indonesia.",
+      storage_full:"Penyimpanan browser penuh. Coba ekspor data Anda, lalu hapus beberapa listing atau foto lama.",
+      peta_eyebrow:"Sebaran", peta_title:"Peta Sebaran UMKM",
+      peta_note:"Lokasi diperkirakan otomatis dari nama kota/daerah yang diketik saat pendaftaran."
+    },
+    en: {
+      dark_mode:"Dark Mode", light_mode:"Light Mode",
+      hero_eyebrow:"Directory of Micro, Small & Medium Enterprises",
+      site_title:"National MSME Portal",
+      hero_desc:"A digital storefront for local businesses — from home kitchens to craft workshops — to be found by buyers across the country.",
+      cta_daftar:"List Your Business", cta_jelajah:"Browse the Directory",
+      stat_total:"Registered Businesses", stat_daerah:"Regions", stat_kategori:"Top Category",
+      form_eyebrow:"Join Us", form_title_add:"List Your Business", form_title_edit:"Edit Business Details",
+      ph_nama:"Business Name", ph_lokasi:"City / Region", ph_wa:"WhatsApp Number (e.g. 62812xxxxxxx)",
+      ph_deskripsi:"Short business description (max 300 characters)",
+      err_nama:"Business name is required.", err_lokasi:"City / region is required.",
+      err_wa:"Invalid number format. Use prefix 62 or 0, followed by 8, total 10–14 digits.",
+      ph_pin:"Owner PIN (4-6 digit number)",
+      pin_help:"Used to edit or delete this listing later. Keep it safe — it cannot be recovered if forgotten.",
+      err_pin:"PIN is required, 4-6 digit number.",
+      pin_modal_title:"Enter Owner PIN", pin_modal_desc:"A PIN is required to make sure only the owner can change this listing.",
+      pin_modal_ph:"Enter PIN", pin_modal_error:"Incorrect PIN. Try again.", pin_modal_confirm:"Confirm",
+      pin_edit_help:"Leave blank if you don't want to change the PIN.",
+      label_jam_buka:"Opening Time", label_jam_tutup:"Closing Time",
+      label_foto_utama:"Main Photo (will be cropped 16:9)", label_foto_tambahan:"Additional Photos (optional, multiple allowed)",
+      crop_btn:"Crop Main Photo", crop_success:"Main photo cropped and compressed successfully!",
+      submit_btn:"Register Now", cancel_btn:"Cancel", saving:"Saving...",
+      jelajah_eyebrow:"Directory", jelajah_title:"Browse by Category",
+      export_btn:"Export Data (JSON)", import_btn:"Import Data (JSON)",
+      import_confirm:"Importing will merge this file with your current data. Continue?",
+      import_success:"Data imported successfully.", import_fail:"Failed to read file. Make sure it's a JSON export from this portal.",
+      search_ph:"Search by region name (e.g. Serang)...",
+      sort_newest:"Sort: Newest", sort_name:"Sort: Name A–Z", sort_rating:"Sort: Highest Rating",
+      all_categories:"All",
+      cat_Kuliner:"Food & Culinary", cat_Fashion:"Fashion & Textile", cat_Kerajinan:"Handicraft",
+      cat_Jasa:"Services", cat_Pertanian:"Agriculture", cat_Perikanan:"Fisheries",
+      cat_Kecantikan:"Beauty & Health", cat_Furniture:"Furniture & Decor",
+      cat_Teknologi:"Technology & Creative", cat_Otomotif:"Automotive & Transport",
+      empty_title:"No businesses found", empty_desc:"Try a different search term, or be the first to list a business here.",
+      detail_btn:"View Details", edit_btn:"Edit", delete_btn:"Delete", whatsapp_btn:"Contact via WhatsApp",
+      mark_verified:"Mark as Verified", unmark_verified:"Remove Verified Status", verified_badge:"Verified",
+      demo_admin_note:"(admin demo mode)",
+      open_now:"Open Now", closed_now:"Closed", no_reviews:"No reviews yet for this business.",
+      review_title:"Customer Reviews", review_ph_name:"Your Name", review_ph_comment:"Write a short review...",
+      review_submit:"Submit Review", owner_reply_label:"Reply from Owner", reply_as_owner:"Reply as owner",
+      reply_ph:"Write a reply...", send:"Send",
+      report_link:"Report this business", report_title:"Report This Business",
+      report_subtitle:"Reports help keep the directory reliable. Please use responsibly.",
+      reason_spam:"Spam / Repeated Content", reason_fraud:"Suspected Fraud", reason_inappropriate:"Inappropriate Content", reason_other:"Other",
+      report_detail_ph:"Describe the issue (optional)", report_submit:"Submit Report",
+      report_thanks:"Thank you, your report has been received.", reported_count:"Reported {n} times",
+      delete_confirm:"Delete this business from the directory?", star_required:"Please choose a star rating first.",
+      file_too_big:"Maximum photo size is {max}MB. Please choose another photo.",
+      footer_text:"National MSME Portal — connecting local businesses with buyers across Indonesia.",
+      storage_full:"Browser storage is full. Try exporting your data, then remove some old listings or photos.",
+      peta_eyebrow:"Distribution", peta_title:"Business Distribution Map",
+      peta_note:"Locations are estimated automatically from the city/region name entered during registration."
+    }
+  };
+  let lang = localStorage.getItem('umkm_lang') || 'id';
+  function t(key){
+    const dict = I18N[lang] || I18N.id;
+    return dict[key] !== undefined ? dict[key] : (I18N.id[key] || key);
+  }
+  function catLabel(key){ return t('cat_' + key); }
+ 
+  function applyStaticI18n(){
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+  }
+  function updateLangButton(){
+    document.getElementById('langToggle').textContent = lang === 'id' ? 'EN' : 'ID';
+  }
+  function toggleLang(){
+    lang = lang === 'id' ? 'en' : 'id';
+    localStorage.setItem('umkm_lang', lang);
+    withVT(() => {
+      applyStaticI18n();
+      updateLangButton();
+      updateThemeLabel();
+      renderFilterNav();
+      renderStats();
+      renderPage();
+    });
+  }
+ 
+  /* ---------------- View Transitions helper ---------------- */
+  function withVT(fn){
+    if(document.startViewTransition){
+      document.startViewTransition(() => { fn(); });
+    } else {
+      fn();
+    }
+  }
+ 
+  /* ---------------- state ---------------- */
+  let database = [];
+  let cropper, finalImage = "";
+  let galleryImages = [];
+  let editingId = null;
+  let currentDetailId = null;
+  let reportTargetId = null;
+  let currentCategory = 'Semua';
+  let currentSort = 'terbaru';
+  let currentPage = 1;
+  let searchKeyword = '';
+  let selectedStars = 0;
+  const ITEMS_PER_PAGE = 6;
+  const MAX_FILE_MB = 8;
+ 
+  /* map state */
+  let overviewMap, markersLayer, detailMap;
+ 
+  const CATEGORIES = ['Kuliner','Fashion','Kerajinan','Jasa','Pertanian','Perikanan','Kecantikan','Furniture','Teknologi','Otomotif'];
+ 
+  /* ---------------- persistence ---------------- */
+  function loadDB(){
+    try{
+      const raw = localStorage.getItem('umkm_database');
+      database = raw ? JSON.parse(raw) : [];
+      database.forEach(d => { if(!d.reports) d.reports = []; if(!d.ratings) d.ratings = []; });
+    }catch(e){ database = []; }
+  }
+  function saveDB(){
+    try{
+      localStorage.setItem('umkm_database', JSON.stringify(database));
+      return true;
+    }catch(e){
+      alert(t('storage_full'));
+      return false;
+    }
+  }
+ 
+  function uid(){ return Date.now() + '_' + Math.floor(Math.random()*100000); }
+ 
+  /* ---------------- PIN protection ---------------- */
+  async function hashPin(pin){
+    const enc = new TextEncoder().encode(pin);
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  let pinPendingAction = null;
+  function requestPin(id, action){
+    const item = database.find(d => d.id === id);
+    if(!item) return;
+    if(!item.pinHash){
+      if(action === 'edit') doEditItem(id);
+      else if(action === 'delete') doDeleteItem(id);
+      else if(action === 'verify') doToggleVerified(id);
+      return;
+    }
+    pinPendingAction = { id, action };
+    document.getElementById('pinModalInput').value = '';
+    document.getElementById('pinModalError').classList.remove('show');
+    const modal = document.getElementById('pinModal');
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('modal-active')));
+    setTimeout(() => document.getElementById('pinModalInput').focus(), 120);
+  }
+  function closePinModal(){
+    const modal = document.getElementById('pinModal');
+    modal.classList.remove('modal-active');
+    setTimeout(() => modal.classList.add('hidden'), 250);
+    pinPendingAction = null;
+  }
+  async function confirmPin(e){
+    e.preventDefault();
+    if(!pinPendingAction) return;
+    const item = database.find(d => d.id === pinPendingAction.id);
+    if(!item){ closePinModal(); return; }
+    const val = document.getElementById('pinModalInput').value.trim();
+    const hash = await hashPin(val);
+    if(hash !== item.pinHash){
+      document.getElementById('pinModalError').classList.add('show');
+      return;
+    }
+    const { id, action } = pinPendingAction;
+    closePinModal();
+    if(action === 'edit') doEditItem(id);
+    else if(action === 'delete') doDeleteItem(id);
+    else if(action === 'verify') doToggleVerified(id);
+  }
+ 
+  /* ---------------- motion helpers ---------------- */
+  function animateCounter(el, target){
+    const from = parseInt(el.textContent) || 0;
+    if(from === target){ return; }
+    const duration = 500;
+    const start = performance.now();
+    function step(now){
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(from + (target - from) * eased);
+      if(progress < 1) requestAnimationFrame(step);
+      else el.textContent = target;
+    }
+    requestAnimationFrame(step);
+  }
+ 
+  function initRevealObserver(){
+    const targets = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){
+      targets.forEach(t => t.classList.add('in-view'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    targets.forEach(t => observer.observe(t));
+  }
+ 
+  function avgRating(item){
+    if(!item.ratings || item.ratings.length === 0) return 0;
+    const sum = item.ratings.reduce((a,r)=>a+r.stars,0);
+    return sum / item.ratings.length;
+  }
+ 
+  function starsMarkup(rating, size){
+    size = size || 'star-display';
+    let out = '';
+    for(let i=1;i<=5;i++){
+      out += `<span class="${size}">${i <= Math.round(rating) ? '&#9733;' : '&#9734;'}</span>`;
+    }
+    return out;
+  }
+ 
+  /* ---------------- business hours ---------------- */
+  function isOpenNow(item){
+    if(!item.jamBuka || !item.jamTutup) return null;
+    const now = new Date();
+    const cur = now.getHours()*60 + now.getMinutes();
+    const [oh,om] = item.jamBuka.split(':').map(Number);
+    const [ch,cm] = item.jamTutup.split(':').map(Number);
+    const openMin = oh*60+om, closeMin = ch*60+cm;
+    if(openMin === closeMin) return true;
+    if(openMin < closeMin) return cur >= openMin && cur < closeMin;
+    return cur >= openMin || cur < closeMin;
+  }
+  function hoursBadgeHTML(item){
+    if(!item.jamBuka || !item.jamTutup) return '';
+    const open = isOpenNow(item);
+    const cls = open ? 'badge-open' : 'badge-closed';
+    const label = open ? t('open_now') : t('closed_now');
+    return `<span class="${cls} inline-block px-2 py-1 rounded-full text-[0.65rem] font-bold ml-2">${label}</span>`;
+  }
+  function hoursTextHTML(item){
+    if(!item.jamBuka || !item.jamTutup) return '';
+    return `<p class="text-xs mt-1" style="color:var(--ink-soft);">&#128337; ${item.jamBuka}&ndash;${item.jamTutup}</p>`;
+  }
+ 
+  /* ---------------- dark mode ---------------- */
+  function updateThemeLabel(){
+    const isDark = document.documentElement.classList.contains('dark');
+    document.getElementById('themeLabel').textContent = isDark ? t('light_mode') : t('dark_mode');
+    document.getElementById('themeToggle').firstChild.textContent = isDark ? '☀️ ' : '🌙 ';
+  }
+  function toggleDarkMode(){
+    withVT(() => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('umkm_theme', isDark ? 'dark' : 'light');
+      updateThemeLabel();
+      const btn = document.getElementById('themeToggle');
+      btn.classList.remove('spin');
+      void btn.offsetWidth;
+      btn.classList.add('spin');
+    });
+  }
+  function initTheme(){
+    const saved = localStorage.getItem('umkm_theme');
+    if(saved === 'dark'){ document.documentElement.classList.add('dark'); }
+    updateThemeLabel();
+  }
+ 
+  /* ---------------- validation ---------------- */
+  function validateForm(){
+    let valid = true;
+    const nama = document.getElementById('nama');
+    const lokasi = document.getElementById('lokasi');
+    const wa = document.getElementById('wa');
+ 
+    [nama, lokasi, wa].forEach(el => el.classList.remove('input-invalid'));
+    ['err-nama','err-lokasi','err-wa'].forEach(id => document.getElementById(id).classList.remove('show'));
+ 
+    if(nama.value.trim().length === 0){
+      nama.classList.add('input-invalid');
+      document.getElementById('err-nama').classList.add('show');
+      valid = false;
+    }
+    if(lokasi.value.trim().length === 0){
+      lokasi.classList.add('input-invalid');
+      document.getElementById('err-lokasi').classList.add('show');
+      valid = false;
+    }
+    const waPattern = /^(?:\+?62|0)8[0-9]{8,11}$/;
+    if(!waPattern.test(wa.value.trim())){
+      wa.classList.add('input-invalid');
+      document.getElementById('err-wa').classList.add('show');
+      valid = false;
+    }
+ 
+    const pin = document.getElementById('pin');
+    pin.classList.remove('input-invalid');
+    document.getElementById('err-pin').classList.remove('show');
+    const pinVal = pin.value.trim();
+    const pinPattern = /^[0-9]{4,6}$/;
+    if(!editingId && !pinPattern.test(pinVal)){
+      pin.classList.add('input-invalid');
+      document.getElementById('err-pin').classList.add('show');
+      valid = false;
+    } else if(editingId && pinVal.length > 0 && !pinPattern.test(pinVal)){
+      pin.classList.add('input-invalid');
+      document.getElementById('err-pin').classList.add('show');
+      valid = false;
+    }
+    return valid;
+  }
+ 
+  /* ---------------- photo helpers: validation + compression ---------------- */
+  function checkFileSize(file){
+    if(file.size > MAX_FILE_MB*1024*1024){
+      alert(t('file_too_big').replace('{max}', MAX_FILE_MB));
+      return false;
+    }
+    return true;
+  }
+  function readAsDataURL(file){
+    return new Promise((resolve,reject)=>{
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+  function compressImage(dataUrl, maxWidth, quality){
+    return new Promise((resolve)=>{
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if(w > maxWidth){ h = Math.round(h * (maxWidth/w)); w = maxWidth; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+ 
+  /* ---------------- photo handling ---------------- */
+  document.getElementById('fotoInput').addEventListener('change', async function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    if(!checkFileSize(file)){ e.target.value = ''; return; }
+    const dataUrl = await readAsDataURL(file);
+    document.getElementById('editorArea').classList.remove('hidden');
+    const img = document.getElementById('imageToCrop');
+    img.src = dataUrl;
+    if(cropper) cropper.destroy();
+    cropper = new Cropper(img, { aspectRatio: 16/9 });
+  });
+ 
+  document.getElementById('cropBtn').addEventListener('click', async () => {
+    const raw = cropper.getCroppedCanvas().toDataURL();
+    finalImage = await compressImage(raw, 1280, 0.82);
+    renderGaleriPreview();
+    alert(t('crop_success'));
+  });
+ 
+  document.getElementById('fotoGaleri').addEventListener('change', async function(e){
+    const files = Array.from(e.target.files || []);
+    for(const file of files){
+      if(!checkFileSize(file)) continue;
+      const dataUrl = await readAsDataURL(file);
+      const compressed = await compressImage(dataUrl, 1280, 0.8);
+      galleryImages.push(compressed);
+      renderGaleriPreview();
+    }
+    e.target.value = '';
+  });
+ 
+  function renderGaleriPreview(){
+    const wrap = document.getElementById('galeriPreview');
+    let html = '';
+    if(finalImage){
+      html += `<div class="relative"><img src="${finalImage}" class="w-16 h-16 object-cover rounded-lg border" style="border-color:var(--line);"><span class="absolute -top-2 -left-2 btn-gold text-[0.6rem] px-1.5 py-0.5 rounded-full font-bold">${t('label_foto_utama').split(' ')[0]}</span></div>`;
+    }
+    galleryImages.forEach((img, i) => {
+      html += `<div class="relative"><img src="${img}" class="w-16 h-16 object-cover rounded-lg border" style="border-color:var(--line);"><button type="button" onclick="removeGaleriImage(${i})" class="absolute -top-2 -right-2 bg-white rounded-full w-5 h-5 text-xs font-bold" style="border:1px solid var(--line); color:var(--danger);">&times;</button></div>`;
+    });
+    wrap.innerHTML = html;
+  }
+  function removeGaleriImage(i){
+    galleryImages.splice(i,1);
+    renderGaleriPreview();
+  }
+ 
+  /* ---------------- form submit (add / edit) ---------------- */
+  document.getElementById('umkmForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    if(!validateForm()) return;
+ 
+    const namaVal = document.getElementById('nama').value.trim();
+    const katVal = document.getElementById('kategori').value;
+    const lokVal = document.getElementById('lokasi').value.trim();
+    const waVal = document.getElementById('wa').value.trim();
+    const desVal = document.getElementById('deskripsi').value.trim();
+    const jamBukaVal = document.getElementById('jamBuka').value || null;
+    const jamTutupVal = document.getElementById('jamTutup').value || null;
+    const pinVal = document.getElementById('pin').value.trim();
+    const newPinHash = pinVal ? await hashPin(pinVal) : null;
+ 
+    const cover = finalImage || 'https://placehold.co/600x400/0E3A2C/F7F3E9?font=raleway&text=' + encodeURIComponent(namaVal);
+    const images = [cover, ...galleryImages];
+ 
+    const submitBtn = document.getElementById('submitBtn');
+    const originalLabel = submitBtn.textContent;
+    submitBtn.textContent = t('saving');
+    submitBtn.disabled = true;
+ 
+    const geo = await geocodeLocation(lokVal);
+ 
+    if(editingId){
+      const item = database.find(d => d.id === editingId);
+      if(item){
+        item.nama = namaVal; item.kat = katVal; item.lok = lokVal; item.wa = waVal; item.deskripsi = desVal;
+        item.images = images;
+        item.jamBuka = jamBukaVal; item.jamTutup = jamTutupVal;
+        if(newPinHash) item.pinHash = newPinHash;
+        if(geo){ item.lat = geo.lat; item.lon = geo.lon; }
+      }
+      editingId = null;
+      document.getElementById('formTitle').textContent = t('form_title_add');
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    } else {
+      database.push({
+        id: uid(),
+        nama: namaVal, kat: katVal, lok: lokVal, wa: waVal, deskripsi: desVal,
+        images, verified: false, ratings: [], reports: [],
+        jamBuka: jamBukaVal, jamTutup: jamTutupVal,
+        pinHash: newPinHash,
+        lat: geo ? geo.lat : null, lon: geo ? geo.lon : null,
+        createdAt: Date.now()
+      });
+    }
+ 
+    saveDB();
+    submitBtn.textContent = originalLabel;
+    submitBtn.disabled = false;
+ 
+    this.reset();
+    finalImage = ""; galleryImages = [];
+    document.getElementById('editorArea').classList.add('hidden');
+    document.getElementById('galeriPreview').innerHTML = '';
+    document.getElementById('pin').placeholder = t('ph_pin');
+    document.getElementById('pinHelp').textContent = t('pin_help');
+    if(cropper){ cropper.destroy(); cropper = null; }
+ 
+    withVT(() => applyAndRender());
+    document.getElementById('jelajah').scrollIntoView({behavior:'smooth'});
+  });
+ 
+  function editItem(id){ requestPin(id, 'edit'); }
+ 
+  function doEditItem(id){
+    const item = database.find(d => d.id === id);
+    if(!item) return;
+    editingId = id;
+    document.getElementById('nama').value = item.nama;
+    document.getElementById('kategori').value = item.kat;
+    document.getElementById('lokasi').value = item.lok;
+    document.getElementById('wa').value = item.wa;
+    document.getElementById('deskripsi').value = item.deskripsi || '';
+    document.getElementById('jamBuka').value = item.jamBuka || '';
+    document.getElementById('jamTutup').value = item.jamTutup || '';
+    document.getElementById('pin').value = '';
+    document.getElementById('pin').placeholder = t('pin_edit_help');
+    document.getElementById('pinHelp').textContent = t('pin_edit_help');
+    finalImage = item.images[0] || '';
+    galleryImages = item.images.slice(1) || [];
+    renderGaleriPreview();
+    document.getElementById('formTitle').textContent = t('form_title_edit');
+    document.getElementById('cancelEditBtn').classList.remove('hidden');
+    closeDetail();
+    document.getElementById('daftar').scrollIntoView({behavior:'smooth'});
+  }
+ 
+  function cancelEdit(){
+    editingId = null;
+    document.getElementById('umkmForm').reset();
+    finalImage = ""; galleryImages = [];
+    document.getElementById('galeriPreview').innerHTML = '';
+    document.getElementById('editorArea').classList.add('hidden');
+    document.getElementById('formTitle').textContent = t('form_title_add');
+    document.getElementById('cancelEditBtn').classList.add('hidden');
+    document.getElementById('pin').placeholder = t('ph_pin');
+    document.getElementById('pinHelp').textContent = t('pin_help');
+  }
+ 
+  function deleteItem(id){ requestPin(id, 'delete'); }
+ 
+  function doDeleteItem(id){
+    if(!confirm(t('delete_confirm'))) return;
+    database = database.filter(d => d.id !== id);
+    saveDB();
+    closeDetail();
+    withVT(() => applyAndRender());
+  }
+ 
+  function toggleVerified(id){ requestPin(id, 'verify'); }
+ 
+  function doToggleVerified(id){
+    const item = database.find(d => d.id === id);
+    if(!item) return;
+    item.verified = !item.verified;
+    saveDB();
+    openDetail(id);
+    withVT(() => applyAndRender(false));
+  }
+ 
+  /* ---------------- reports ---------------- */
+  function openReportModal(id){
+    reportTargetId = id;
+    document.getElementById('reportForm').reset();
+    const modal = document.getElementById('reportModal');
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('modal-active')));
+  }
+  function closeReportModal(){
+    const modal = document.getElementById('reportModal');
+    modal.classList.remove('modal-active');
+    setTimeout(() => modal.classList.add('hidden'), 250);
+    reportTargetId = null;
+  }
+  function submitReport(e){
+    e.preventDefault();
+    const item = database.find(d => d.id === reportTargetId);
+    if(!item) return;
+    const alasan = document.getElementById('reportReason').value;
+    const detail = document.getElementById('reportDetail').value.trim();
+    if(!item.reports) item.reports = [];
+    item.reports.push({ alasan, detail, waktu: Date.now() });
+    saveDB();
+    closeReportModal();
+    alert(t('report_thanks'));
+    if(currentDetailId === item.id) openDetail(item.id);
+  }
+ 
+  /* ---------------- review replies ---------------- */
+  function toggleReplyForm(idx){
+    const el = document.getElementById(`replyForm-${idx}`);
+    if(el) el.classList.toggle('hidden');
+  }
+  function submitReply(itemId, idx){
+    const item = database.find(d => d.id === itemId);
+    if(!item) return;
+    const input = document.getElementById(`replyInput-${idx}`);
+    const text = input.value.trim();
+    if(!text) return;
+    item.ratings[idx].balasan = { teks: text, waktu: Date.now() };
+    saveDB();
+    openDetail(itemId);
+  }
+ 
+  /* ---------------- import / export ---------------- */
+  function exportData(){
+    const blob = new Blob([JSON.stringify(database, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `umkm_backup_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+  async function handleImportFile(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if(!Array.isArray(parsed)) throw new Error('invalid');
+      if(!confirm(t('import_confirm'))){ e.target.value=''; return; }
+      const existingIds = new Set(database.map(d => d.id));
+      parsed.forEach(item => {
+        if(!item.id) item.id = uid();
+        if(!item.reports) item.reports = [];
+        if(!item.ratings) item.ratings = [];
+        if(existingIds.has(item.id)){
+          const idx = database.findIndex(d => d.id === item.id);
+          database[idx] = item;
+        } else {
+          database.push(item);
+          existingIds.add(item.id);
+        }
+      });
+      saveDB();
+      withVT(() => applyAndRender());
+      alert(t('import_success'));
+    }catch(err){
+      alert(t('import_fail'));
+    }
+    e.target.value = '';
+  }
+ 
+  /* ---------------- filter / sort / search / pagination ---------------- */
+  function filterKategori(kat, btn){
+    currentCategory = kat;
+    currentPage = 1;
+    withVT(() => {
+      document.querySelectorAll('#filterNav button').forEach(b => b.classList.remove('pill-active'));
+      if(btn) btn.classList.add('pill-active');
+      applyAndRender(false);
+    });
+  }
+ 
+  function filterData(){
+    searchKeyword = document.getElementById('searchBar').value.toLowerCase();
+    currentPage = 1;
+    applyAndRender(false);
+  }
+ 
+  function changeSort(value){
+    currentSort = value;
+    withVT(() => applyAndRender(false));
+  }
+ 
+  function goToPage(n){
+    currentPage = n;
+    withVT(() => applyAndRender(false));
+    document.getElementById('jelajah').scrollIntoView({behavior:'smooth'});
+  }
+ 
+  function getFilteredSorted(){
+    let arr = database.slice();
+    if(currentCategory !== 'Semua') arr = arr.filter(d => d.kat === currentCategory);
+    if(searchKeyword) arr = arr.filter(d => d.lok.toLowerCase().includes(searchKeyword) || d.nama.toLowerCase().includes(searchKeyword));
+ 
+    if(currentSort === 'nama') arr.sort((a,b) => a.nama.localeCompare(b.nama));
+    else if(currentSort === 'rating') arr.sort((a,b) => avgRating(b) - avgRating(a));
+    else arr.sort((a,b) => b.createdAt - a.createdAt);
+ 
+    return arr;
+  }
+ 
+  /* ---------------- rendering ---------------- */
+  function renderFilterNav(){
+    const wrap = document.getElementById('filterNav');
+    const all = database.length;
+    let html = `<button onclick="filterKategori('Semua', this)" class="pill ${currentCategory==='Semua'?'pill-active':''} px-4 py-2 rounded-full">${t('all_categories')} (${all})</button>`;
+    CATEGORIES.forEach(cat => {
+      const count = database.filter(d => d.kat === cat).length;
+      html += `<button onclick="filterKategori('${cat}', this)" class="pill ${currentCategory===cat?'pill-active':''} px-4 py-2 rounded-full">${catLabel(cat)} (${count})</button>`;
+    });
+    wrap.innerHTML = html;
+  }
+ 
+  function renderStats(){
+    animateCounter(document.getElementById('statTotal'), database.length);
+    const daerah = new Set(database.map(d => d.lok.trim().toLowerCase()).filter(Boolean));
+    animateCounter(document.getElementById('statDaerah'), daerah.size);
+ 
+    const katEl = document.getElementById('statKategori');
+    let label = '—';
+    if(database.length > 0){
+      const counts = {};
+      database.forEach(d => counts[d.kat] = (counts[d.kat]||0) + 1);
+      const top = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
+      label = top ? catLabel(top[0]) : '—';
+    }
+    if(katEl.textContent !== label){
+      katEl.textContent = label;
+      katEl.classList.remove('stat-pop');
+      void katEl.offsetWidth;
+      katEl.classList.add('stat-pop');
+    }
+  }
+ 
+  function renderSkeleton(count){
+    const wrap = document.getElementById('daftarUMKM');
+    let html = '';
+    for(let i=0;i<count;i++){
+      html += `
+        <div class="skeleton">
+          <div class="skeleton-block" style="height:11rem;"></div>
+          <div class="p-5 space-y-2">
+            <div class="skeleton-block h-3 w-1/3 rounded"></div>
+            <div class="skeleton-block h-4 w-2/3 rounded"></div>
+            <div class="skeleton-block h-3 w-1/2 rounded"></div>
+            <div class="skeleton-block h-9 w-full rounded-xl mt-3"></div>
+          </div>
+        </div>`;
+    }
+    wrap.innerHTML = html;
+  }
+ 
+  function applyAndRender(showSkeleton){
+    showSkeleton = showSkeleton !== false;
+    renderFilterNav();
+    renderStats();
+    renderMapOverview(getFilteredSorted());
+ 
+    if(showSkeleton){
+      renderSkeleton(Math.min(3, ITEMS_PER_PAGE));
+      setTimeout(() => renderPage(), 320);
+    } else {
+      renderPage();
+    }
+  }
+ 
+  function renderPage(){
+    const filtered = getFilteredSorted();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+    if(currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const pageData = filtered.slice(start, start + ITEMS_PER_PAGE);
+ 
+    renderCards(pageData);
+    renderPaginationControls(totalPages);
+ 
+    document.getElementById('emptyState').classList.toggle('hidden', filtered.length !== 0);
+    document.getElementById('daftarUMKM').classList.toggle('hidden', filtered.length === 0);
+  }
+ 
+  function renderCards(data){
+    const wrap = document.getElementById('daftarUMKM');
+    wrap.style.opacity = '0';
+    wrap.innerHTML = data.map((item, i) => {
+      const rating = avgRating(item);
+      const verifiedBadge = item.verified ? `<span class="verified-badge inline-block px-2 py-1 rounded-full ml-2">&#10003; ${t('verified_badge')}</span>` : '';
+      const delay = (i % ITEMS_PER_PAGE) * 0.07;
+      return `
+      <div class="umkm-card card-enter rounded-2xl overflow-hidden" style="animation-delay:${delay}s;">
+        <button type="button" onclick="openReportModal('${item.id}')" class="flag-btn" title="${t('report_link')}">&#128681;</button>
+        <img src="${item.images[0]}" class="w-full h-44 object-cover cursor-pointer" onclick="openDetail('${item.id}')">
+        <div class="p-5 flex-1 flex flex-col">
+          <div class="flex items-center flex-wrap mb-3">
+            <span class="cat-tag inline-block px-2.5 py-1 rounded-full">${catLabel(item.kat).toUpperCase()}</span>
+            ${verifiedBadge}
+            ${hoursBadgeHTML(item)}
+          </div>
+          <h3 class="font-display text-lg font-semibold cursor-pointer" style="color:var(--forest);" onclick="openDetail('${item.id}')">${item.nama}</h3>
+          <p class="text-sm mt-1" style="color:var(--ink-soft);">&#128205; ${item.lok}</p>
+          ${hoursTextHTML(item)}
+          <div class="mt-2 flex items-center gap-1">
+            ${starsMarkup(rating)}
+            <span class="text-xs ml-1" style="color:var(--ink-soft);">${item.ratings.length ? rating.toFixed(1)+' ('+item.ratings.length+')' : t('no_reviews') === 'Belum ada ulasan untuk UMKM ini.' ? 'Belum ada ulasan' : 'No reviews'}</span>
+          </div>
+          ${item.deskripsi ? `<p class="text-xs mt-2 line-clamp-2" style="color:var(--ink-soft);">${item.deskripsi}</p>` : ''}
+          <div class="mt-auto pt-4 grid grid-cols-2 gap-2">
+            <button onclick="openDetail('${item.id}')" class="btn-ghost py-2 rounded-lg text-xs font-semibold col-span-2">${t('detail_btn')}</button>
+            <button onclick="editItem('${item.id}')" class="btn-ghost py-2 rounded-lg text-xs font-semibold">${t('edit_btn')}</button>
+            <button onclick="deleteItem('${item.id}')" class="btn-danger py-2 rounded-lg text-xs font-semibold">${t('delete_btn')}</button>
+          </div>
+          <a href="https://wa.me/${item.wa.replace(/^0/,'62').replace(/\D/g,'')}" target="_blank" class="whatsapp-link block mt-2 text-center py-2.5 rounded-xl font-semibold text-sm">${t('whatsapp_btn')}</a>
+        </div>
+      </div>`;
+    }).join('');
+    requestAnimationFrame(() => { wrap.style.opacity = '1'; });
+  }
+ 
+  function renderPaginationControls(totalPages){
+    const wrap = document.getElementById('paginationControls');
+    if(totalPages <= 1){ wrap.innerHTML = ''; return; }
+    let html = `<button onclick="goToPage(${Math.max(1,currentPage-1)})" class="pill px-3 py-2 rounded-full">&larr;</button>`;
+    for(let i=1;i<=totalPages;i++){
+      html += `<button onclick="goToPage(${i})" class="pill ${i===currentPage?'pill-active':''} px-4 py-2 rounded-full">${i}</button>`;
+    }
+    html += `<button onclick="goToPage(${Math.min(totalPages,currentPage+1)})" class="pill px-3 py-2 rounded-full">&rarr;</button>`;
+    wrap.innerHTML = html;
+  }
+ 
+  /* ---------------- detail modal ---------------- */
+  function openDetail(id){
+    const item = database.find(d => d.id === id);
+    if(!item) return;
+    currentDetailId = id;
+    const rating = avgRating(item);
+ 
+    const gallery = item.images.map(img => `<img src="${img}" class="w-full h-28 object-cover rounded-lg">`).join('');
+    const reviews = item.ratings.length
+      ? item.ratings.map((r, idx) => `
+          <div class="border-t pt-3 mt-3" style="border-color:var(--line);">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">${r.nama}</span>
+              <span class="star-display">${starsMarkup(r.stars)}</span>
+            </div>
+            <p class="text-sm mt-1" style="color:var(--ink-soft);">${r.komentar}</p>
+            ${r.balasan ? `
+              <div class="reply-block mt-2">
+                <p class="text-xs font-bold" style="color:var(--forest);">${t('owner_reply_label')}</p>
+                <p class="text-sm mt-0.5">${r.balasan.teks}</p>
+              </div>` : `
+              <button type="button" onclick="toggleReplyForm(${idx})" class="text-xs font-semibold mt-2 underline" style="color:var(--forest);">${t('reply_as_owner')}</button>
+              <div id="replyForm-${idx}" class="hidden mt-2 flex gap-2">
+                <input type="text" id="replyInput-${idx}" placeholder="${t('reply_ph')}" class="card-field flex-1 p-2 rounded-lg text-xs">
+                <button type="button" onclick="submitReply('${item.id}', ${idx})" class="btn-primary px-3 rounded-lg text-xs font-semibold">${t('send')}</button>
+              </div>`}
+          </div>`).join('')
+      : `<p class="text-sm mt-3" style="color:var(--ink-soft);">${t('no_reviews')}</p>`;
+ 
+    const reportNote = (item.reports && item.reports.length > 0)
+      ? `<p class="text-xs mt-2" style="color:var(--danger);">${t('reported_count').replace('{n}', item.reports.length)}</p>` : '';
+ 
+    document.getElementById('detailContent').innerHTML = `
+      <div class="flex items-center flex-wrap gap-2 mb-4">
+        <span class="cat-tag inline-block px-2.5 py-1 rounded-full">${catLabel(item.kat).toUpperCase()}</span>
+        ${item.verified ? `<span class="verified-badge inline-block px-2 py-1 rounded-full">&#10003; ${t('verified_badge')}</span>` : ''}
+        ${hoursBadgeHTML(item)}
+      </div>
+      <h2 class="font-display text-2xl font-semibold mb-1" style="color:var(--forest);">${item.nama}</h2>
+      <p class="text-sm mb-1" style="color:var(--ink-soft);">&#128205; ${item.lok}</p>
+      ${hoursTextHTML(item)}
+      ${reportNote}
+ 
+      <div class="grid grid-cols-3 gap-2 mb-4 mt-4">${gallery}</div>
+ 
+      ${item.deskripsi ? `<p class="text-sm mb-4">${item.deskripsi}</p>` : ''}
+ 
+      <div class="flex items-center gap-2 mb-4">
+        ${starsMarkup(rating)}
+        <span class="text-sm" style="color:var(--ink-soft);">${item.ratings.length ? rating.toFixed(1) + ' / 5 (' + item.ratings.length + ')' : t('no_reviews')}</span>
+      </div>
+ 
+      <div id="detailMapWrap" class="mb-5 ${item.lat ? '' : 'hidden'}">
+        <div id="detailMap" style="height:200px; border-radius:0.85rem; overflow:hidden; border:1px solid var(--line);"></div>
+      </div>
+ 
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button onclick="editItem('${item.id}')" class="btn-ghost py-2.5 rounded-lg text-sm font-semibold">${t('edit_btn')}</button>
+        <button onclick="deleteItem('${item.id}')" class="btn-danger py-2.5 rounded-lg text-sm font-semibold">${t('delete_btn')}</button>
+      </div>
+      <button onclick="toggleVerified('${item.id}')" class="btn-gold w-full py-2.5 rounded-lg text-sm font-semibold mb-2">${item.verified ? t('unmark_verified') : t('mark_verified')} <span class="opacity-70 font-normal">${t('demo_admin_note')}</span></button>
+      <a href="https://wa.me/${item.wa.replace(/^0/,'62').replace(/\D/g,'')}" target="_blank" class="whatsapp-link block text-center py-3 rounded-xl font-semibold text-sm mb-2">${t('whatsapp_btn')}</a>
+      <button onclick="openReportModal('${item.id}')" class="btn-ghost w-full py-2.5 rounded-lg text-xs font-semibold mb-6">&#128681; ${t('report_link')}</button>
+ 
+      <div class="border-t pt-4" style="border-color:var(--line);">
+        <h3 class="font-display text-lg font-semibold mb-3" style="color:var(--forest);">${t('review_title')}</h3>
+        <form id="reviewForm" class="space-y-2" onsubmit="submitRating(event)">
+          <input type="text" id="reviewNama" placeholder="${t('review_ph_name')}" class="card-field w-full p-3 rounded-xl text-sm" required>
+          <div id="starInput" class="flex gap-1">
+            ${[1,2,3,4,5].map(i => `<span class="star" data-star="${i}" onclick="setStars(${i})">&#9734;</span>`).join('')}
+          </div>
+          <textarea id="reviewKomentar" rows="2" placeholder="${t('review_ph_comment')}" class="card-field w-full p-3 rounded-xl text-sm" required></textarea>
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-lg text-sm font-semibold">${t('review_submit')}</button>
+        </form>
+        <div id="reviewList">${reviews}</div>
+      </div>
+    `;
+ 
+    selectedStars = 0;
+    const modal = document.getElementById('detailModal');
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('modal-active')));
+ 
+    if(item.lat && item.lon){
+      setTimeout(() => {
+        if(detailMap){ detailMap.remove(); detailMap = null; }
+        detailMap = L.map('detailMap').setView([item.lat, item.lon], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(detailMap);
+        L.marker([item.lat, item.lon]).addTo(detailMap);
+      }, 60);
+    }
+  }
+ 
+  function closeDetail(){
+    const modal = document.getElementById('detailModal');
+    modal.classList.remove('modal-active');
+    setTimeout(() => modal.classList.add('hidden'), 250);
+    currentDetailId = null;
+    if(detailMap){ detailMap.remove(); detailMap = null; }
+  }
+ 
+  function setStars(n){
+    selectedStars = n;
+    document.querySelectorAll('#starInput .star').forEach(el => {
+      const val = parseInt(el.getAttribute('data-star'));
+      el.classList.toggle('filled', val <= n);
+      el.innerHTML = val <= n ? '&#9733;' : '&#9734;';
+    });
+  }
+ 
+  function submitRating(e){
+    e.preventDefault();
+    if(selectedStars === 0){ alert(t('star_required')); return; }
+    const item = database.find(d => d.id === currentDetailId);
+    if(!item) return;
+    const nama = document.getElementById('reviewNama').value.trim();
+    const komentar = document.getElementById('reviewKomentar').value.trim();
+    if(!nama || !komentar) return;
+ 
+    item.ratings.push({ nama, stars: selectedStars, komentar });
+    saveDB();
+    openDetail(item.id);
+    withVT(() => applyAndRender(false));
+  }
+ 
+  /* ---------------- geocoding ---------------- */
+  async function geocodeLocation(query){
+    try{
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query + ', Indonesia')}`);
+      const data = await res.json();
+      if(data && data[0]){
+        return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+      }
+    }catch(e){ /* silently ignore - map pin just won't appear */ }
+    return null;
+  }
+ 
+  /* ---------------- map ---------------- */
+  function initOverviewMap(){
+    overviewMap = L.map('mapOverview').setView([-2.5, 118], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(overviewMap);
+    markersLayer = L.layerGroup().addTo(overviewMap);
+  }
+ 
+  function renderMapOverview(data){
+    if(!markersLayer) return;
+    markersLayer.clearLayers();
+    const pts = data.filter(d => d.lat && d.lon);
+    pts.forEach(item => {
+      const marker = L.marker([item.lat, item.lon]).addTo(markersLayer);
+      marker.bindPopup(`<strong>${item.nama}</strong><br>${item.lok}`);
+      marker.on('click', () => openDetail(item.id));
+    });
+  }
+ 
+  /* ---------------- init ---------------- */
+  window.addEventListener('load', () => {
+    initTheme();
+    updateLangButton();
+    applyStaticI18n();
+    loadDB();
+    initOverviewMap();
+    applyAndRender();
+    initRevealObserver();
+    setInterval(() => { renderPage(); }, 60000);
+  });
+</script>
+</body>
+</html>
